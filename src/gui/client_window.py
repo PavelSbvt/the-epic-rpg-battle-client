@@ -2,7 +2,7 @@ from PyQt6.QtCore import QPoint, QTimer, pyqtSignal, Qt
 from PyQt6.QtGui import QCloseEvent
 from PyQt6.QtWidgets import QWidget
 
-from core.interface import (
+from gui.interface import (
     MainWindow)
 from gui.ui.ui_client_window import Ui_client_window
 from gui.utils.fonts import Fonts
