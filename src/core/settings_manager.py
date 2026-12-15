@@ -1,6 +1,6 @@
 import json
-from typing import Optional
 from pathlib import Path
+from typing import Any, Dict, Union
 
 from utils.output_rich import Rich
 
@@ -8,22 +8,55 @@ from utils.output_rich import Rich
 class SettingsManager:
     """
     Класс для работы с настройками приложения.
+    Содержит методы получения и записи/перезаписи настроек пользователя из json,
+    проверки полученных данных, получения и установки значений отдельным параметрам.
+    Логгирует процессы с помощью класса Rich на одноимённой библиотеке.
+
+    Защищает данные настроек от ошибок при чтении проверкой на соответствие типов
+    параметров и соответствия количества полученных параметров с их действительным
+    количеством.
+
+    При инициализации объекта вызывает метод получения настроек приложения.
+
+    :ivar config_path: Путь сохранения для json с настройками
+    :ivar settings: Словарь с настройками. Используется для добавления в него
+     непрочитанных или ошибочно заданных настроек для вывода лога с ними
+    :ivar loading_window_timer_duration: Время показа загрузочного окна в миллисекундах
+    :ivar flag_show_loading_window: Булевый флаг, разрешающий или запрещающий показ
+     загрузочного окна
+    :ivar theme: Маркер темы. Содержит строку с именем установленной темы приложения
+    :ivar path_parsing_data: Путь к txt файлу с данными веб парсинга сайтов.
+     По этому пути сохраняется файл с полученными от парсинга данными - кодами
+      и направлениями обучения аспирантов
+    :ivar standard_save_path_tab1: Стандартный путь сохранения ПДФ документов,
+     получаемых процессом из первой вкладки приложения - парсинга и сборки ПДФ
+    :ivar standard_save_path_tab2: Стандартный путь сохранения для ПДФ документов,
+     получаемых процессом из второй вкладки приложения - сборки ПДФ по готовой БД в
+     таблице Excel
     """
 
-    def __init__(self) -> None:
+    config_path: Path = None
+    settings: Dict = None
+    loading_window_timer_duration: int = None
+    flag_show_loading_window: bool = None
+    theme: str = None
+    path_parsing_data: str = None
+    standard_save_path_tab1: str = None
+    standard_save_path_tab2: str = None
+
+    def __init__(self):
         """
         Конструктор класса настроек.
         """
-
         self.config_path = Path("config/settings.json")
         self.settings = {}
-
         self.loading_window_timer_duration = 5000
         self.flag_show_loading_window = True
         self.theme = "standard"
-
+        self.path_parsing_data = "resources/parsing_data"
+        self.standard_save_path_tab1 = str(Path.home() / "Desktop" / "results_folder")
+        self.standard_save_path_tab2 = str(Path.home() / "Desktop" / "results_folder")
         self.get_settings()
-
 
     def write_standard_settings(self) -> None:
         """
@@ -38,11 +71,13 @@ class SettingsManager:
             data = {
                 "loading_window_timer": self.loading_window_timer_duration,
                 "flag_show_loading_window": self.flag_show_loading_window,
-                "theme": self.theme
+                "theme": self.theme,
+                "path_parsing_data": self.path_parsing_data,
+                "standard_save_path_tab1": self.standard_save_path_tab1,
+                "standard_save_path_tab2": self.standard_save_path_tab2,
             }
             json.dump(data, json_file, ensure_ascii=False, indent=4)
             Rich.debug_log("Применены стандартные настройки")
-
 
     def write_settings(self) -> None:
         """
@@ -57,7 +92,6 @@ class SettingsManager:
         self.write_standard_settings()
 
         Rich.success_log(f"Файл с настройками сохранён: {self.config_path}")
-
 
     def read_settings(self) -> dict:
         """
@@ -78,29 +112,29 @@ class SettingsManager:
             Rich.success_log("Настройки получены")
             return settings_data
 
-
-    def read_one_param(self, param_name: str):
+    def read_one_param(self, param_name: str) -> Any:
         """
         Функция для чтения из файла настроек только одного параметра
 
         :param param_name: принимает имя параметра из настроек,
          по которому будет искать значение
 
-        :return: param_value
+        :return: Any - значение запрашиваемого параметра из Json файла (строка,
+         число, булево, список и др.). Вернёт строку None, если параметр
+          не удалось найти.
         """
 
         Rich.debug_log(f"Получение '{param_name}' из настроек.")
         if not self.config_path.exists():
             Rich.warning_log(f"Файл с настройками не найден: {self.config_path}")
-            return "Неизвестно"
+            return None
 
         with open(self.config_path, 'r', encoding='utf-8') as file:
             settings_data = json.load(file)
-            param_value = settings_data.get(f"{param_name}", "Неизвестно")
+            param_value = settings_data.get(f"{param_name}", None)
             return param_value
 
-
-    def read_one_param_hide_log(self, param_name: str):
+    def read_one_param_hide_log(self, param_name: str) -> Any:
         """
         Функция для чтения из файла настроек только одного параметра.
         Минимальный вывод логов в консоль
@@ -108,18 +142,19 @@ class SettingsManager:
         :param param_name: принимает имя параметра из настроек, по которому
          будет искать значение
 
-        :return: param_value
+        :return: Any - значение запрашиваемого параметра из Json файла (строка,
+         число, булево, список и др.). Вернёт None, если параметр
+          не удалось найти.
         """
 
         if not self.config_path.exists():
             Rich.warning_log(f"Файл с настройками не найден: {self.config_path}")
-            return "Неизвестно"
+            return None
 
         with open(self.config_path, 'r', encoding='utf-8') as file:
             settings_data = json.load(file)
-            param_value = settings_data.get(f"{param_name}", "Неизвестно")
+            param_value = settings_data.get(f"{param_name}", None)
             return param_value
-
 
     def rewrite_settings(self) -> None:
         """
@@ -136,7 +171,6 @@ class SettingsManager:
         # Запись
         self.write_standard_settings()
         Rich.debug_log("Настройки обновлены.")
-
 
     def get_settings(self) -> None:
         """
@@ -161,24 +195,24 @@ class SettingsManager:
             broken_settings_parameters = []
 
             loading_window_timer_duration = settings_data.get("loading_window_timer",
-                "Неизвестно")
-            if loading_window_timer_duration == "Неизвестно" or not isinstance(
+                None)
+            if loading_window_timer_duration is None or not isinstance(
                     loading_window_timer_duration, int):
                 broken_settings_parameters.append("loading_window_timer_duration")
             else:
                 self.loading_window_timer_duration = loading_window_timer_duration
 
             flag_show_loading_window = settings_data.get("flag_show_loading_window",
-                "Неизвестно")
-            if flag_show_loading_window == "Неизвестно" or not isinstance(
+                None)
+            if flag_show_loading_window is None or not isinstance(
                     flag_show_loading_window, bool):
                 broken_settings_parameters.append("flag_show_loading_window")
             else:
                 self.flag_show_loading_window = flag_show_loading_window
 
-            theme = settings_data.get("theme", "Неизвестно")
+            theme = settings_data.get("theme", None)
 
-            if theme == "Неизвестно" or not isinstance(
+            if theme is None or not isinstance(
                     theme, str):
                 broken_settings_parameters.append("theme")
             else:
@@ -187,6 +221,30 @@ class SettingsManager:
             if broken_settings_parameters:
                 Rich.warning_log(f"Данные настроек не содержат информацию "
                     f"о {broken_settings_parameters}")
+                Rich.debug_log("Перезапись настроек")
+                self.rewrite_settings()
+                Rich.debug_log("Повторное получение настроек")
+                return
+
+            path_parsing_data = settings_data.get("path_parsing_data", None)
+
+            if path_parsing_data is None or not isinstance(
+                    path_parsing_data, str):
+                broken_settings_parameters.append("path_parsing_data")
+            else:
+                self.path_parsing_data = path_parsing_data
+
+            path_1 = settings_data.get("standard_save_path_tab1", None)
+            if path_1 is not None and isinstance(path_1, str):
+                self.standard_save_path_tab1 = path_1
+
+            path_2 = settings_data.get("standard_save_path_tab2", None)
+            if path_2 is not None and isinstance(path_2, str):
+                self.standard_save_path_tab2 = path_2
+
+            if broken_settings_parameters:
+                Rich.warning_log(f"Данные настроек не содержат информацию "
+                                 f"о {broken_settings_parameters}")
                 Rich.debug_log("Перезапись настроек")
                 self.rewrite_settings()
                 Rich.debug_log("Повторное получение настроек")
@@ -207,7 +265,6 @@ class SettingsManager:
                     # Если файл с настройками битый, то переписать.
                     self.rewrite_settings()
 
-
     def print_settings(self) -> None:
         """
         Функция для вывода настроек (при запуске программы в лог)
@@ -221,14 +278,20 @@ class SettingsManager:
             f"{self.loading_window_timer_duration}")
         Rich.simple_log(f"Время показа окна загрузки: {self.flag_show_loading_window}")
         Rich.simple_log(f"Цветовая тема: {self.theme}")
+        Rich.simple_log(f"Путь сохранения данных парсинга сайтов: "
+                        f"{self.path_parsing_data}")
+        Rich.simple_log(f"Стандартный путь сохранения для первой вкладки: "
+                        f"{self.standard_save_path_tab1}")
+        Rich.simple_log(f"Стандартный путь сохранения для второй вкладки: "
+                        f"{self.standard_save_path_tab2}")
 
-
-    def update_settings_param(self, param_name: str, new_value: Optional) -> None:
+    def update_settings_param(self,
+                              param_name: str,
+                              new_value: Union[int, bool, str]) -> None:
         """
         Обновляет конкретное поле в файле настроек, не трогая остальные.
 
         :param param_name: Имя поля для обновления (например, "app_name")
-
         :param new_value: Новое значение для этого поля
 
         :return: None
@@ -254,7 +317,6 @@ class SettingsManager:
         Rich.print_spacer()
         Rich.debug_log(f"Обновлено поле '{param_name}' = {new_value}")
 
-
     def set_theme(self, theme_name: str) -> None:
         """
         Функция для задания цветовой темы приложения.
@@ -269,7 +331,6 @@ class SettingsManager:
         self.theme = theme_name
         self.update_settings_param("theme", theme_name)
 
-
     def get_theme_name(self) -> str:
         """
         Функция для получения имени темы приложения.
@@ -278,10 +339,69 @@ class SettingsManager:
 
         :return: Str(self.theme).
         """
-        theme_name = self.theme
+        return self.theme
 
-        return theme_name
+    def get_path_parsing_data(self) -> str:
+        """
+        Функция для получения пути сохранения данных парсинга сайтов.
 
+        Вернёт значение атрибута класса настроек
+         (пути сохранения данных парсинга сайтов - self.path_parsing_data).
+
+        :return: Str(self.path_parsing_data).
+        """
+
+        path_parsing_data = self.path_parsing_data
+
+        return path_parsing_data
+
+    def get_standard_save_path_tab1(self) -> str:
+        """
+        Функция для получения пути сохранения пдф для первой вкладки
+
+        Вернёт значение атрибута класса настроек
+         (пути сохранения пдф для первой вкладки - self.standard_save_path_tab1).
+
+        :return: Str(self.standard_save_path_tab1).
+        """
+        return self.standard_save_path_tab1
+
+    def set_standard_save_path_tab1(self, path: str) -> None:
+        """
+        Функция для задания стандартного пути сохранения пдф для первой вкладки
+
+        Атрибут класса настроек (self.standard_save_path_tab1)
+        получает новое значение.
+
+        :param path: принимает стандартный путь сохранения пдф для первой вкладки
+        :return: None
+        """
+        self.standard_save_path_tab1 = path
+        self.update_settings_param("standard_save_path_tab1", path)
+
+    def get_standard_save_path_tab2(self) -> str:
+        """
+        Функция для получения пути сохранения пдф для второй вкладки
+
+        Вернёт значение атрибута класса настроек
+         (пути сохранения пдф для второй вкладки - self.standard_save_path_tab2).
+
+        :return: Str(self.standard_save_path_tab2).
+        """
+        return self.standard_save_path_tab2
+
+    def set_standard_save_path_tab2(self, path: str) -> None:
+        """
+        Функция для задания стандартного пути сохранения пдф для второй вкладки
+
+        Атрибут класса настроек (self.standard_save_path_tab2)
+        получает новое значение.
+
+        :param path: принимает стандартный путь сохранения пдф для второй вкладки
+        :return: None
+        """
+        self.standard_save_path_tab2 = path
+        self.update_settings_param("standard_save_path_tab2", path)
 
     def set_loading_window_timer_duration(self,
             loading_window_timer_duration: int) -> None:
@@ -302,7 +422,6 @@ class SettingsManager:
         self.update_settings_param("loading_window_timer",
             loading_window_timer_duration)
 
-
     def get_loading_window_timer_duration(self) -> int:
         """
         Функция для получения значения таймера загрузочного окна приложения.
@@ -318,26 +437,7 @@ class SettingsManager:
 
         return loading_window_timer_duration
 
-
     def get_flag_show_loading_window(self) -> bool:
-        """
-        Функция для проверки разрешения приложения на показ загрузочного окна
-
-        :return: flag_show - Текущее значение флага, разрешающего или
-        запрещающего показ загрузочного окна
-        """
-
-        flag_show = self.read_one_param("flag_show_loading_window")
-
-        if flag_show:
-            Rich.debug_log("Показ загрузочного окна разрешён")
-        else:
-            Rich.debug_log("Показ загрузочного окна запрещен")
-
-        return flag_show
-
-
-    def get_flag_show_loading_window_hide_log(self) -> bool:
         """
         Функция для проверки разрешения приложения на показ загрузочного окна.
         Минимальный вывод информации в лог
@@ -348,8 +448,7 @@ class SettingsManager:
 
         flag_show = self.read_one_param_hide_log("flag_show_loading_window")
 
-        return flag_show
-
+        return bool(flag_show)
 
     def set_flag_show_loading_window(self, bool_value: bool) -> None:
         """
