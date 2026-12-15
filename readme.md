@@ -1,49 +1,61 @@
 ## RPG battle
 
+Небольшая сетевая RPG-игра на Python (PyQt6 + socket), выполненная как учебный проект.
+
+Клиент и сервер разделены на два независимых репозитория:
+- **Клиент:** [the-epic-rpg-battle-client](https://github.com/PavelSbvt/the-epic-rpg-battle-client)
+- **Сервер:** [the-epic-rpg-battle-server](https://github.com/PavelSbvt/the-epic-rpg-battle-server)
+
+> Задание на Codewars: [Battle Kata](https://www.codewars.com/kata/66bdf9f511467a75cf5ff88b)
+
 ---
+
+## Быстрый старт
 
 Все команды выполняются в терминале из **корневой папки проекта**.
 
-Создать виртуальное окружение:
+### 1. Создать и активировать виртуальное окружение
+
+Все команды выполняются в терминале из **корневой папки проекта**.
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-Для установки зависимостей выполните:
+### 2. Установить зависимости:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Для очистки локального Git от лишнего кеша:
-```bash
-git rm -r --cached .idea
-```
-или
-```bash
-git rm -r --cached -f .idea
+### 3. Запуск клиента
+
+Для запуска битвы нужно запустить клиенты на двух разных компьютерах. 
+На одном компьютере (любом) нужно запустить сервер - [инструкция](https://github.com/PavelSbvt/the-epic-rpg-battle-server/blob/server-master/readme.md)
+
+```powershell
+python src/main.py
 ```
 
-Установить pyinstaller:
+### 4. Подключение
+
+Запустите приложение и в окне клиента в поле ввода введите Ipv4 адрес сервера,
+нажмите кнопку "подключиться к серверу", затем кнопку "войти". Ожидайте подключение второго игрока.
+
+![client-window](doc/images/readme/client-window.png)
+*Окно клиента*
+
+![game-window](doc/images/readme/game-window.png)
+*Окно игры*
+
+### 5. Сборка
+Установить pyinstaller (для сборки exe):
 ```bash
 pip install pyinstaller
-```
-
-Собрать spec файл с помощью pyinstaller можно командой:
-```bash
-pyi-makespec --onedir --contents-directory "." --name EpicRPG  --windowed --icon="resources/images/icons/icon_pdf_maker_255_size.ico" --paths="src" --add-data="resources;resources" --add-data="src;src" --hidden-import="PyQt6" --hidden-import="rich" --hidden-import="PIL" src/main.py  
 ```
 
 Собрать exe файл с помощью pyinstaller:
 ```bash
 pyinstaller EpicRPG.spec
 ```
-
----
-> Задание на Codewars:
->
-> https://www.codewars.com/kata/66bdf9f511467a75cf5ff88b
-
-![kitten-is-sleeping](doc/images/readme/kitten-is-sleeping.jpg)

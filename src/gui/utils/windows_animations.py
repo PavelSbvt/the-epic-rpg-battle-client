@@ -1,4 +1,4 @@
-from PyQt6.QtCore import QPropertyAnimation,QEasingCurve
+from PyQt6.QtCore import QPropertyAnimation, QEasingCurve
 from PyQt6.QtWidgets import QGraphicsOpacityEffect, QWidget
 
 from utils.output_rich import Rich
@@ -10,19 +10,24 @@ class AnimationsManager:
     """
 
     @staticmethod
-    def animation_appearance_window(widget: QWidget, duration: int = 700,
-        easing: QEasingCurve.Type = QEasingCurve.Type.OutCubic) -> QPropertyAnimation:
+    def animation_appearance_window(
+            widget: QWidget,
+            duration: int = 700,
+            easing: QEasingCurve.Type = QEasingCurve.Type.OutCubic,
+    ) -> QPropertyAnimation:
         """
         Анимация появления окна (увеличение прозрачности от 0 до 1)
 
-        :param widget: Принимает имя виджета, для которого нужно сделать анимацию появления
+        :param widget: Принимает имя виджета, для которого нужно сделать
+         анимацию появления
 
         :param duration: Принимает значение времени анимации
 
         :param easing: Принимает тип кривой ускорения
         (тип кривой определят скорость изменения свойств функции - по аналогии с
-        математическими функциями - линейная, кубическая и др. + специальные). Также может
-        определять, когда именно это ускорение применяется - в начале или в конце анимации.
+        математическими функциями - линейная, кубическая и др. + специальные).
+        Также может определять, когда именно это ускорение применяется -
+        в начале или в конце анимации.
 
         :return: QPropertyAnimation - созданный объект анимации для управления её ходом
              (остановка, пауза, изменение параметров)
@@ -44,15 +49,17 @@ class AnimationsManager:
 
         Rich.print_spacer()
         Rich.debug_log(f"Запуск анимации появления окна "
-            f"({widget.objectName() or widget.__class__.__name__})")
+                       f"({widget.objectName() or widget.__class__.__name__})")
 
         return animation_appearance
 
-
     @staticmethod
-    def animation_disappearance_window(widget: QWidget, duration: int = 450,
-        easing: QEasingCurve.Type = QEasingCurve.Type.InCubic, callback = None) \
-            -> QPropertyAnimation:
+    def animation_disappearance_window(
+            widget: QWidget,
+            duration: int = 450,
+            easing: QEasingCurve.Type = QEasingCurve.Type.InCubic,
+            callback=None,
+    ) -> QPropertyAnimation:
         """
         Анимация плавного исчезания окна (уменьшение прозрачности от 1 до 0)
 
@@ -89,14 +96,15 @@ class AnimationsManager:
 
         Rich.print_spacer()
         Rich.debug_log(f"Запуск анимации исчезания окна "
-            f"({widget.objectName() or widget.__class__.__name__})")
+                       f"({widget.objectName() or widget.__class__.__name__})")
 
         return animation_disappearance
 
-
     @staticmethod
-    def animation_disappearance_and_closing(widget: QWidget,
-            duration: int = 450) -> None:
+    def animation_disappearance_and_closing(
+            widget: QWidget,
+            duration: int = 450,
+    ) -> None:
         """
         Функция для создания анимации плавного исчезания окна и его закрытия
 
@@ -123,7 +131,6 @@ class AnimationsManager:
 
             widget.deleteLater()
 
-
         # Вызов функции исчезания виджета с последующим закрытием
         widget.close_animation = AnimationsManager.animation_disappearance_window(
             widget,
@@ -131,12 +138,11 @@ class AnimationsManager:
             callback=close_window
         )
 
-
     @staticmethod
     def window_appearance_animation(
             window_name: QWidget,
-            duration: int = 250
-            ) -> QPropertyAnimation:
+            duration: int = 250,
+    ) -> QPropertyAnimation:
         """
         Функция для анимирования появления основного окна приложения. Анимирует
         плавное появление окна.
@@ -158,12 +164,11 @@ class AnimationsManager:
 
         return fade_in
 
-
     @staticmethod
     def animation_of_window_disappearing(
             window_name: QWidget,
-            duration: int = 200
-            ) -> QPropertyAnimation:
+            duration: int = 200,
+    ) -> QPropertyAnimation:
         """
         Функция для анимирования исчезновения основного окна приложения.
         Анимирует плавное исчезновение окна.

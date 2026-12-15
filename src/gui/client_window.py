@@ -1,9 +1,10 @@
-from PyQt6.QtCore import QPoint, QTimer, pyqtSignal, Qt
+from typing import Optional
+
+from PyQt6.QtCore import QPoint, QTimer, pyqtSignal, Qt, QPropertyAnimation
 from PyQt6.QtGui import QCloseEvent
 from PyQt6.QtWidgets import QWidget
 
-from core.interface import (
-    MainWindow)
+from gui.interface import MainWindow
 from gui.ui.ui_client_window import Ui_client_window
 from gui.utils.fonts import Fonts
 from gui.utils.windows_animations import AnimationsManager
@@ -14,45 +15,58 @@ from utils.output_rich import Rich
 class ClientWindow(QWidget):
     """
     Класс окна клиента
+
+    Атрибуты:
+    ----
+
+    :ivar closed: сигнал закрытия окна
+    :ivar ui: объект скомпилированного ui файла Qt Designer, скомпилирован с помощью
+     pyuic
+    :ivar log_timer: таймер для ожидания логов
+    :ivar drag_position: QPoint для перетаскивания окна зажатой клавишей мыши
+    :ivar close_anim: анимация закрытия окна при появлении окна битвы
+    :ivar _is_closing: флаг закрытия окна
+    :ivar game_window: объект игрового окна
     """
 
-    closed = pyqtSignal()
+    closed: Optional[pyqtSignal] = None
+    ui: Optional[Ui_client_window] = None
+    log_timer: Optional[QTimer] = None
+    drag_position: Optional[QPoint] = None
+    close_anim: Optional[QPropertyAnimation] = None
+    _is_closing: Optional[bool] = None
+    game_window: Optional[MainWindow] = None
 
-    def __init__(self) -> None:
+    def __init__(self):
         """
         Конструктор класса
         """
         super().__init__()
+        self.closed = pyqtSignal()
 
         self.setObjectName("client_window")
-
-        self.close_window_animation = None
 
         Rich.enter_log("Показ окна клиента.")
 
         self.ui = Ui_client_window()
         self.ui.setupUi(self)
 
-        # Перенос всех атрибутов из self.ui в self
-        self.__dict__.update(self.ui.__dict__)
+        self.ui.labelTitleClient.setFont(Fonts.get_qfont("JetBrains_Regular", 12))
+        self.ui.textEditForLogs.setFont(Fonts.get_qfont("JetBrains_Regular", 8))
+        self.ui.inputIP.setFont(Fonts.get_qfont("JetBrains_Regular", 10))
 
-        self.labelTitleClient.setFont(Fonts.get_qfont("JetBrains_Regular", 12))
-        self.textEditForLogs.setFont(Fonts.get_qfont("JetBrains_Regular", 8))
+        self.ui.inputIP.setPlaceholderText("Введите IP сервера (например, 192.168.1.5)")
 
-        self.inputIP.setFont(Fonts.get_qfont("JetBrains_Regular", 10))
+        self.ui.buttonLinkWithServer.setFont(Fonts.get_qfont("JetBrains_Regular", 12))
+        self.ui.buttonLinkWithServer.clicked.connect(self.try_connect)
 
-        self.inputIP.setPlaceholderText("Введите IP сервера (например, 192.168.1.5)")
-
-        self.buttonLinkWithServer.setFont(Fonts.get_qfont("JetBrains_Regular", 12))
-        self.buttonLinkWithServer.clicked.connect(self.try_connect)
-
-        self.buttonRunGame.clicked.connect(self.open_main_game_window)
+        self.ui.buttonRunGame.clicked.connect(self.open_main_game_window)
 
         self.log_timer = QTimer(self)
         self.log_timer.timeout.connect(self.check_logs)
         self.log_timer.start(100)
 
-        self.drag_position: QPoint = QPoint()
+        self.drag_position = QPoint()
 
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
 
@@ -65,7 +79,6 @@ class ClientWindow(QWidget):
 
         :return: None
         """
-
         if event.button() == Qt.MouseButton.LeftButton:
             self.drag_position = event.globalPosition().toPoint()
             event.accept()
@@ -79,7 +92,6 @@ class ClientWindow(QWidget):
 
         :return: None
         """
-
         if event.buttons() == Qt.MouseButton.LeftButton:
             delta = event.globalPosition().toPoint() - self.drag_position
             self.move(self.pos() + delta)
@@ -125,19 +137,7 @@ class ClientWindow(QWidget):
         if not ip:
             ip = "127.0.0.1"
 
-        Client.connect(self.buttonLinkWithServer, ip_address=ip)
-
-    def open_main_game_window(self) -> None:
-        """
-        Функция открытия основного окна игры
-        :return: None
-        """
-
-        self.game_window = MainWindow()
-
-        self.game_window.show()
-
-        # self.hide()
+        Client.connect(self.ui.buttonLinkWithServer, ip_address=ip)
 
     def add_log(self, message: str) -> None:
         """
@@ -148,8 +148,7 @@ class ClientWindow(QWidget):
 
         :return: None.
         """
-
-        self.textEditForLogs.append(message)
+        self.ui.textEditForLogs.append(message)
 
     def check_logs(self) -> None:
         """
@@ -157,7 +156,16 @@ class ClientWindow(QWidget):
 
         :return: None.
         """
-
         while CLIENT_LOGS_QUEUE:
             message = CLIENT_LOGS_QUEUE.pop(0)
             self.add_log(message)
+
+    def open_main_game_window(self) -> None:
+        """
+        Функция открытия окна игры
+
+        :return: None
+        """
+        self.game_window = MainWindow()
+        self.game_window.show()
+        # self.hide()
