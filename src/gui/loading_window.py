@@ -46,7 +46,7 @@ class MyLoadingWindow(QWidget):
      (цвет фонового градиента немного пульсирует)
     """
 
-    closed: Optional[pyqtSignal] = None
+    closed: Optional[pyqtSignal] = pyqtSignal()
     bg_path_check: Optional[str] = None
     ui: Optional[Ui_loading_window_2] = None
     timer_animation: Optional[QTimer] = None
@@ -71,7 +71,6 @@ class MyLoadingWindow(QWidget):
 
         self.setObjectName("loading_window")
 
-        self.closed = pyqtSignal()
         self.bg_path_check = ""
 
         self.close_window_animation = None

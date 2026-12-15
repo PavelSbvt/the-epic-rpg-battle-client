@@ -4,8 +4,7 @@ from PyQt6.QtCore import QPoint, QTimer, pyqtSignal, Qt, QPropertyAnimation
 from PyQt6.QtGui import QCloseEvent
 from PyQt6.QtWidgets import QWidget
 
-from core.interface import (
-    MainWindow)
+from gui.interface import MainWindow
 from gui.ui.ui_client_window import Ui_client_window
 from gui.utils.fonts import Fonts
 from gui.utils.windows_animations import AnimationsManager
@@ -27,6 +26,7 @@ class ClientWindow(QWidget):
     :ivar drag_position: QPoint для перетаскивания окна зажатой клавишей мыши
     :ivar close_anim: анимация закрытия окна при появлении окна битвы
     :ivar _is_closing: флаг закрытия окна
+    :ivar game_window: объект игрового окна
     """
 
     closed: Optional[pyqtSignal] = None
@@ -35,6 +35,7 @@ class ClientWindow(QWidget):
     drag_position: Optional[QPoint] = None
     close_anim: Optional[QPropertyAnimation] = None
     _is_closing: Optional[bool] = None
+    game_window: Optional[MainWindow] = None
 
     def __init__(self):
         """
@@ -159,13 +160,12 @@ class ClientWindow(QWidget):
             message = CLIENT_LOGS_QUEUE.pop(0)
             self.add_log(message)
 
-    @staticmethod
-    def open_main_game_window() -> None:
+    def open_main_game_window(self) -> None:
         """
         Функция открытия окна игры
 
         :return: None
         """
-        game_window = MainWindow()
-        game_window.show()
+        self.game_window = MainWindow()
+        self.game_window.show()
         # self.hide()
