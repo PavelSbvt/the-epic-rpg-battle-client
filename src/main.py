@@ -81,7 +81,7 @@ if __name__ == "__main__":
     Rich.print_spacer()
 
     App = QApplication(sys.argv)
-    icon_path = Path('resources/images/icons/icon_pdf_maker_255_size.ico')
+    icon_path = Path('resources/images/for_client_window/icons/epic-rpg-icon.ico')
     App.setWindowIcon(QIcon(f"{icon_path.as_posix()}"))
 
     if Settings.get_flag_show_loading_window():
