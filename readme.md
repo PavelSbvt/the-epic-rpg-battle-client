@@ -65,10 +65,12 @@ python src/main.py
 Запустите приложение и в окне клиента в поле ввода введите Ipv4 адрес сервера,
 нажмите кнопку "подключиться к серверу", затем кнопку "войти". Ожидайте подключение второго игрока.
 
-![client-window](doc/images/readme/client-window.png)
+<img src="docs/images/readme/client-window.png" alt="client-window" width="400">
+
 *Окно клиента*
 
-![game-window](doc/images/readme/game-window.png)
+![game-window](docs/images/readme/game-window.png)
+
 *Окно игры*
 
 ### 5. Сборка
