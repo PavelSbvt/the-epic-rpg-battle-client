@@ -6,16 +6,13 @@ from rich.panel import Panel
 from rich.table import Table
 
 
-console = Console()
+_console = Console()
+
 
 class Rich:
     """
     Класс с методами вывода логов в консоль с использованием библиотеки Rich
     """
-
-    def __init__(self):
-        pass
-
 
     @staticmethod
     def log_error(message: str, details: str = "") -> None:
@@ -62,7 +59,7 @@ class Rich:
 
         content += f"\n\n[dim]Вызов из: {caller}[/dim]"
 
-        console.print(
+        _console.print(
             Panel(
                 content,
                 title="[red]Ошибка[/red]",
@@ -70,7 +67,6 @@ class Rich:
                 padding=(1, 2),
             )
         )
-
 
     @staticmethod
     def success_log(message: str) -> None:
@@ -84,8 +80,7 @@ class Rich:
         :return: None
         """
 
-        console.log(f"[green][SUCCESS] {message}[/green]", _stack_offset=2)
-
+        _console.log(f"[green][SUCCESS] {message}[/green]", _stack_offset=2)
 
     @staticmethod
     def simple_log(message: str) -> None:
@@ -98,8 +93,7 @@ class Rich:
         :return: None
         """
 
-        console.log(f"[cyan][INFO] {message}[/cyan]", _stack_offset=2)
-
+        _console.log(f"[cyan][INFO] {message}[/cyan]", _stack_offset=2)
 
     @staticmethod
     def debug_log(message: str) -> None:
@@ -111,8 +105,7 @@ class Rich:
         :return: None
         """
 
-        console.log(f"[grey46][Debug] {message}[/grey46]", _stack_offset=2)
-
+        _console.log(f"[grey46][Debug] {message}[/grey46]", _stack_offset=2)
 
     @staticmethod
     def warning_log(message: str) -> None:
@@ -125,8 +118,7 @@ class Rich:
         :return: None
         """
 
-        console.log(f"[bold yellow][WARN] ВНИМАНИЕ: {message}[/bold yellow]", _stack_offset=2)
-
+        _console.log(f"[bold yellow][WARN] ВНИМАНИЕ: {message}[/bold yellow]", _stack_offset=2)
 
     @staticmethod
     def enter_log(message: str) -> None:
@@ -139,8 +131,7 @@ class Rich:
         :return: None
         """
 
-        console.log(f"[magenta][ENTER] ▶ ВХОД: {message}[/magenta]",  _stack_offset=2)
-
+        _console.log(f"[magenta][ENTER] ▶ ВХОД: {message}[/magenta]", _stack_offset=2)
 
     @staticmethod
     def exit_log(message: str) -> None:
@@ -153,8 +144,7 @@ class Rich:
 
         :return: None
         """
-        console.log(f"[magenta][EXIT] ◀ ВЫХОД: {message}[/magenta]",  _stack_offset=2)
-
+        _console.log(f"[magenta][EXIT] ◀ ВЫХОД: {message}[/magenta]", _stack_offset=2)
 
     @staticmethod
     def print_spacer() -> None:
@@ -164,8 +154,7 @@ class Rich:
         :return: None
         """
 
-        console.log(f"[grey46][Debug] {'-' * 151}[/grey46]", _stack_offset=2)
-
+        _console.log(f"[grey46][Debug] {'-' * 151}[/grey46]", _stack_offset=2)
 
     @staticmethod
     def print_spacer_points() -> None:
@@ -176,8 +165,7 @@ class Rich:
         :return: None
         """
 
-        console.log(f"[grey46][Debug] {'.' * 151}[/grey46]", _stack_offset=2)
-
+        _console.log(f"[grey46][Debug] {'.' * 151}[/grey46]", _stack_offset=2)
 
     @staticmethod
     def print_table(title: str, cols: list, rows: list) -> None:
@@ -199,41 +187,4 @@ class Rich:
         for row in rows:
             table.add_row(*[str(cell) for cell in row])
 
-        console.print(table)
-
-
-    @staticmethod
-    def print_message(message_text: str, sender: str = None) -> None:
-        """
-        Функция для вывода сообщения в консоль с логом [MESSAGE]
-
-        :param message_text: str - принимает текст сообщения
-        :param sender: str - имя отправителя сообщения (дефолтно = None)
-
-        :return: None
-        """
-
-        message_text = message_text.replace("\\", "")
-
-        if sender:
-            console.log(f"[#BDECB6][MESSAGE] Сообщение {sender}: {message_text}[/#BDECB6]",
-                        _stack_offset=2)
-
-        else:
-            console.log(f"[#BDECB6][MESSAGE] Сообщение: {message_text}[/#BDECB6]",
-                        _stack_offset=2)
-
-
-    @staticmethod
-    def input_data(input_label: str):
-        """
-        Функция для красивого оформления ввода данных через терминал с использованием
-         библиотеки Rich
-        :param input_label: Str - Принимает строку с заголовком ввода (пример: 'Автор',
-         чтобы в логе ввода было 'Автор: ')
-        :return: Optional
-        """
-
-        value = console.input(f"[bold orange1][INPUT] {input_label}: [/bold orange1]")
-
-        return value
+        _console.print(table)
